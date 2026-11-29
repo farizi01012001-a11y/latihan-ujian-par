@@ -7,7 +7,7 @@
 <title>Ruang Latihan - Soal Rendom</title>
 <style>
 :root{--bg:#0f1020;--panel:#1b1c35;--panel2:#242644;--text:#f7f7ff;--muted:#b7bad4;--accent:#8b7cff;--accent2:#42d6c5;--good:#42c98a;--bad:#ff6b7a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:22px}.bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}.video-overlay{position:fixed;inset:0;background:rgba(8,9,25,.68);z-index:1;pointer-events:none}.wrap{position:relative;z-index:2;max-width:760px;margin:0 auto}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:22px}.bg-video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}.video-overlay{position:fixed;inset:0;background:rgba(8,9,25,.68);z-index:1;pointer-events:none}.wrap{position:relative;z-index:2;max-width:760px;margin:0 auto}.sound-toggle{position:fixed;right:14px;top:14px;z-index:5;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;font-weight:750;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 5px 20px #0003}
 .brand{display:flex;align-items:center;gap:10px;margin:10px 0 22px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#4c9dff);display:grid;place-items:center;font-weight:900;font-size:19px}.brand small{display:block;color:var(--muted);font-size:12px;letter-spacing:1.4px}.brand strong{font-size:16px}
 .card{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:24px;padding:clamp(20px,5vw,34px);box-shadow:0 18px 60px #0004;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}.tag{display:inline-block;color:#fff;background:rgba(255,255,255,.19);border:1px solid rgba(255,255,255,.2);padding:7px 12px;border-radius:99px;font-size:12px;font-weight:700;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}h1{font-size:clamp(28px,6vw,42px);line-height:1.12;margin:18px 0 12px}p{color:var(--muted);line-height:1.65}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);padding:14px;border-radius:15px;text-align:center;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
@@ -18,7 +18,7 @@ button{font:inherit;cursor:pointer;border:0}.primary{width:100%;padding:16px 18p
 @media(max-width:480px){body{padding:14px}.stats{gap:7px}.stat{padding:11px 5px}.stat b{font-size:19px}.question{font-size:19px}.nav{flex-direction:column-reverse}.nav button{width:100%}}
 </style>
 </head>
-<body><video class="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="background.mp4" type="video/mp4"></video><div class="video-overlay"></div><div class="wrap">
+<body><video id="bgVideo" class="bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true"><source src="background.mp4" type="video/mp4"></video><div class="video-overlay"></div><button id="soundToggle" class="sound-toggle" type="button" onclick="toggleSound()" aria-label="Aktifkan suara">🔇 Suara mati</button><div class="wrap">
 <div class="brand"><div class="logo">SR</div><div><strong>RUANG LATIHAN</strong><small>SOAL RENDOM • UJIAN</small></div></div>
 <section id="nameGate" class="card"><span class="tag">👋 SELAMAT DATANG</span><h1>Masukkan namamu dulu</h1><p>Isi nama sebelum masuk ke halaman latihan Soal Rendom.</p><label for="studentName" style="display:block;margin:20px 0 8px;font-weight:700">Nama peserta</label><input id="studentName" type="text" maxlength="40" autocomplete="name" placeholder="Contoh: Parizi" style="width:100%;padding:15px 16px;border-radius:13px;border:1px solid #414365;background:rgba(255,255,255,.16);color:#fff;font:inherit;outline:none"><button class="primary" style="margin-top:15px" onclick="enterSite()">MASUK →</button><p class="hint">Nama akan ditampilkan selama sesi latihan ini.</p></section>
 <section id="home" class="card hidden"><span class="tag">✨ MODE SOAL RENDOM</span><h1 id="welcomeTitle">Siap uji kemampuanmu?</h1><p>Kerjakan 5 soal pilihan ganda. Urutan soal diacak setiap kali kamu memulai latihan. Pilih jawaban terbaik, lalu lihat nilai dan pembahasan setelah selesai.</p><div class="stats"><div class="stat"><b id="totalHome">5</b><span>Soal</span></div><div class="stat"><b>4</b><span>Pilihan jawaban</span></div><div class="stat"><b>100</b><span>Nilai maksimal</span></div></div><button class="primary" onclick="startQuiz()">MULAI LATIHAN →</button><p class="hint">Tidak ada batas waktu • Urutan soal diacak setiap latihan</p></section>
@@ -37,6 +37,26 @@ const questions = [
 let quizQuestions=[],current=0,answers=[],score=0,participantName="";
 const $=id=>document.getElementById(id);
 function show(id){["nameGate","home","quiz","result","review"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
+function toggleSound(){
+  const video=$("bgVideo");
+  const button=$("soundToggle");
+  if(video.muted){
+    video.muted=false;
+    video.volume=0.8;
+    video.play().then(()=>{
+      button.textContent="🔊 Suara hidup";
+      button.setAttribute("aria-label","Matikan suara");
+    }).catch(()=>{
+      video.muted=true;
+      button.textContent="🔇 Suara mati";
+      alert("Suara belum bisa diputar. Coba tekan tombol suara sekali lagi.");
+    });
+  }else{
+    video.muted=true;
+    button.textContent="🔇 Suara mati";
+    button.setAttribute("aria-label","Aktifkan suara");
+  }
+}
 function enterSite(){const value=$("studentName").value.trim();if(!value){alert("Masukkan namamu terlebih dahulu, ya!");$("studentName").focus();return;}participantName=value;$("welcomeTitle").textContent="Semangat latihan, "+participantName+"!";show("home");}
 $("studentName").addEventListener("keydown",event=>{if(event.key==="Enter")enterSite();});
 function startQuiz(){quizQuestions=questions.slice();for(let i=quizQuestions.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[quizQuestions[i],quizQuestions[j]]=[quizQuestions[j],quizQuestions[i]];}current=0;answers=Array(quizQuestions.length).fill(null);show("quiz");render();}
